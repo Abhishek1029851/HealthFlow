@@ -96,7 +96,11 @@ function HomePage() {
               <span>Care starts with a conversation.</span>
             </div>
           </div>
-          <div className="hero-art" aria-label="Illustration of connected care">
+          <div
+            className="hero-art"
+            role="img"
+            aria-label="Illustration of connected care"
+          >
             <div className="hero-orbit orbit-one" />
             <div className="hero-orbit orbit-two" />
             <div className="hero-sun" />

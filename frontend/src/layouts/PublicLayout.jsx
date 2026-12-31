@@ -6,7 +6,7 @@ function PublicLayout() {
   return (
     <>
       <SiteHeader />
-      <main>
+      <main className="public-shell">
         <Outlet />
       </main>
       <SiteFooter />
