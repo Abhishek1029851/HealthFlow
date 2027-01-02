@@ -18,20 +18,26 @@ import {
 } from "../validators/auth.schemas.js";
 
 const authRouter = Router();
-const credentialsRateLimit = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
-  standardHeaders: true,
-  legacyHeaders: false,
-  handler: (_request, response) => {
-    response.status(429).json({
-      error: {
-        code: "AUTH_RATE_LIMITED",
-        message: "Too many authentication attempts. Please try again later.",
-      },
-    });
-  },
-});
+function createCredentialsRateLimit() {
+  return rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: (_request, response) => {
+      response.status(429).json({
+        error: {
+          code: "AUTH_RATE_LIMITED",
+          message: "Too many authentication attempts. Please try again later.",
+        },
+      });
+    },
+  });
+}
+
+const patientRegistrationRateLimit = createCredentialsRateLimit();
+const doctorRegistrationRateLimit = createCredentialsRateLimit();
+const loginRateLimit = createCredentialsRateLimit();
 const refreshRateLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 30,
@@ -49,21 +55,21 @@ const refreshRateLimit = rateLimit({
 
 authRouter.post(
   "/register/patient",
-  credentialsRateLimit,
+  patientRegistrationRateLimit,
   requireSameOrigin,
   validateBody(registerPatientSchema),
   registerPatientController,
 );
 authRouter.post(
   "/register/doctor",
-  credentialsRateLimit,
+  doctorRegistrationRateLimit,
   requireSameOrigin,
   validateBody(registerDoctorSchema),
   registerDoctorController,
 );
 authRouter.post(
   "/login",
-  credentialsRateLimit,
+  loginRateLimit,
   requireSameOrigin,
   validateBody(loginSchema),
   loginController,
